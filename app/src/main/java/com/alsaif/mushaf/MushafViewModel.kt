@@ -117,8 +117,23 @@ class MushafViewModel(app: Application) : AndroidViewModel(app) {
 
     fun playSingle(surah: Int, ayah: Int) = audio.play(surah, ayah, ayah, reciter, repeatCount)
 
+    /** الآية المحدّدة باللمس (تتظلل فقط بدون صوت) — null = لا شيء */
+    var selectedAyah by mutableStateOf<Pair<Int, Int>?>(null)
+
+    /** لمس آية: يظللها، ولمسها مرة ثانية يلغي التظليل */
+    fun selectAyah(surah: Int, ayah: Int) {
+        selectedAyah = if (selectedAyah == surah to ayah) null else surah to ayah
+    }
+
     fun togglePlay(fallbackPage: Int) {
-        if (audio.hasQueue) {
+        val sel = selectedAyah
+        if (audio.state.value.playing) {
+            audio.toggle()
+        } else if (sel != null) {
+            // زر التشغيل يبدأ من الآية المظللة
+            selectedAyah = null
+            playFrom(sel.first, sel.second)
+        } else if (audio.hasQueue) {
             audio.toggle()
         } else {
             val first = data?.firstAyahOnPage(fallbackPage) ?: return

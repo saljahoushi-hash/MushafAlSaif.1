@@ -123,7 +123,7 @@ fun MiniPlayer(state: PlayState, data: QuranData, reciterName: String, onToggle:
     val title = if (state.surah > 0) {
         val ayah = if (state.ayah == 0) "البسملة" else "الآية ${Arabic.digits(state.ayah)}"
         "سورة ${data.surah(state.surah).name} · $ayah"
-    } else "اضغط على أي آية لتشغيلها"
+    } else "المس أي آية لتظليلها، ثم ▶ للتشغيل"
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(18.dp)).background(Surface2)

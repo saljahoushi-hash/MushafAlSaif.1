@@ -202,7 +202,8 @@ fun ReaderScreen(
             )
         }
 
-        val onTap: (Ayah) -> Unit = { a -> vm.playFrom(a.surah, a.numberInSurah) }
+        val onTap: (Ayah) -> Unit = { a -> vm.selectAyah(a.surah, a.numberInSurah) }
+        val selected = vm.selectedAyah
 
         if (continuous) {
             // صفحات متتالية: تمرير للأسفل وصفحة بعد صفحة
@@ -212,7 +213,7 @@ fun ReaderScreen(
                         PageContent(
                             ayahs = data.byPage[index + 1].orEmpty(),
                             data = data, pageNumber = index + 1, play = play, theme = theme,
-                            fontSize = vm.fontSize, tajweed = vm.tajweedOn, onAyahTap = onTap,
+                            fontSize = vm.fontSize, tajweed = vm.tajweedOn, onAyahTap = onTap, selected = selected,
                     onSurahClick = { picker = 1 },
                         )
                         PageSeparator(index + 1, theme)
@@ -229,7 +230,7 @@ fun ReaderScreen(
                 MushafPage(
                     ayahs = data.byPage[index + 1].orEmpty(),
                     data = data, pageNumber = index + 1, play = play, theme = theme,
-                    fontSize = vm.fontSize, tajweed = vm.tajweedOn, onAyahTap = onTap,
+                    fontSize = vm.fontSize, tajweed = vm.tajweedOn, onAyahTap = onTap, selected = selected,
                     onSurahClick = { picker = 1 },
                 )
             }
@@ -241,7 +242,11 @@ fun ReaderScreen(
             reciterName = vm.reciter.name,
             onToggle = { vm.togglePlay(page) },
             onOpen = onOpenPlayer,
-            hint = if (play.surah == 0) vm.reciter.name else null,
+            hint = when {
+                selected != null && !play.playing -> "اضغط ▶ للتشغيل من الآية ${Arabic.digits(selected.second)}"
+                play.surah == 0 -> vm.reciter.name
+                else -> null
+            },
         )
     }
 }
@@ -272,13 +277,14 @@ fun MushafPage(
     tajweed: Boolean,
     onAyahTap: (Ayah) -> Unit,
     onSurahClick: (() -> Unit)? = null,
+    selected: Pair<Int, Int>? = null,
 ) {
     Box(Modifier.fillMaxSize().background(theme.page)) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PageContent(ayahs, data, pageNumber, play, theme, fontSize, tajweed, onAyahTap, onSurahClick)
+            PageContent(ayahs, data, pageNumber, play, theme, fontSize, tajweed, onAyahTap, onSurahClick, selected)
             Spacer(Modifier.height(10.dp))
             Text(pageNumber.toString(), color = theme.text, fontSize = 30.sp, fontFamily = FontFamily.Serif)
             Spacer(Modifier.height(10.dp))
@@ -298,6 +304,7 @@ fun PageContent(
     tajweed: Boolean,
     onAyahTap: (Ayah) -> Unit,
     onSurahClick: (() -> Unit)? = null,
+    selected: Pair<Int, Int>? = null,
 ) {
     Column(
         Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -326,7 +333,7 @@ fun PageContent(
             key(head.surah, head.numberInSurah) {
                 var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
                 Text(
-                    text = ayahText(block, play, theme, tajweed, onAyahTap),
+                    text = ayahText(block, play, theme, tajweed, onAyahTap, selected),
                     fontFamily = AppFonts.quran,
                     fontSize = fontSize.sp,
                     lineHeight = (fontSize * 2f).sp,
@@ -354,10 +361,12 @@ private fun ayahText(
     theme: ReaderTheme,
     tajweed: Boolean,
     onAyahTap: (Ayah) -> Unit,
+    selected: Pair<Int, Int>? = null,
 ): AnnotatedString = buildAnnotatedString {
     val dark = theme.isDark
     for (a in block) {
-        val active = play.surah == a.surah && play.ayah == a.numberInSurah
+        val active = (play.surah == a.surah && play.ayah == a.numberInSurah) ||
+            selected == (a.surah to a.numberInSurah)
         withLink(LinkAnnotation.Clickable(tag = "${a.surah}:${a.numberInSurah}") { onAyahTap(a) }) {
             withStyle(SpanStyle(background = if (active) theme.highlight else Color.Transparent)) {
                 if (tajweed && a.tajweed.isNotEmpty()) {

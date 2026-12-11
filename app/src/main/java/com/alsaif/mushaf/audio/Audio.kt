@@ -25,6 +25,7 @@ val RECITERS = listOf(
     Reciter("عبد الرحمن السديس", "Abdurrahmaan_As-Sudais_192kbps"),
     Reciter("ماهر المعيقلي", "MaherAlMuaiqly128kbps"),
     Reciter("سعد الغامدي", "Ghamadi_40kbps"),
+    Reciter("خالد القحطاني", "Khaalid_Abdullaah_al-Qahtaanee_192kbps"),
 )
 
 data class PlayState(

@@ -11,11 +11,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -118,6 +126,16 @@ fun ReaderScreen(
         onEnd = { vm.saveFontSize() },
     )
 
+    // قائمة اختيار السورة أو الجزء: 0 = مقفلة، 1 = السور، 2 = الأجزاء
+    var picker by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+    val goToPage: (Int) -> Unit = { target ->
+        picker = 0
+        scope.launch {
+            if (continuous) list.scrollToItem(target - 1) else pager.scrollToPage(target - 1)
+        }
+    }
+
     // حفظ آخر صفحة مقروءة
     LaunchedEffect(page) { vm.saveLastPage(page) }
 
@@ -143,7 +161,46 @@ fun ReaderScreen(
             onBack = onBack,
             onOpenSettings = onOpenSettings,
             onBookmark = { vm.toggleBookmark(page) },
+            onSurahClick = { picker = 1 },
+            onJuzClick = { picker = 2 },
         )
+
+        if (picker == 1) {
+            JumpPicker(
+                title = "اختر السورة",
+                items = data.surahs.map { s ->
+                    JumpItem(
+                        number = s.number,
+                        name = "سُورَةُ ${s.name}",
+                        info = "${s.revelation} · ${Arabic.digits(s.ayahCount)} آية · صفحة ${Arabic.digits(s.startPage)}",
+                        page = s.startPage,
+                    )
+                },
+                selected = first.surah,
+                theme = theme,
+                onPick = goToPage,
+                onDismiss = { picker = 0 },
+            )
+        }
+        if (picker == 2) {
+            JumpPicker(
+                title = "اختر الجزء",
+                items = (1..30).map { j ->
+                    val pg = data.juzStartPage(j)
+                    val a = data.firstAyahOnPage(pg)
+                    JumpItem(
+                        number = j,
+                        name = "الجُزْءُ ${Arabic.digits(j)}",
+                        info = "يبدأ من سورة ${data.surah(a.surah).name} · صفحة ${Arabic.digits(pg)}",
+                        page = pg,
+                    )
+                },
+                selected = first.juz,
+                theme = theme,
+                onPick = goToPage,
+                onDismiss = { picker = 0 },
+            )
+        }
 
         val onTap: (Ayah) -> Unit = { a -> vm.playFrom(a.surah, a.numberInSurah) }
 
@@ -156,6 +213,7 @@ fun ReaderScreen(
                             ayahs = data.byPage[index + 1].orEmpty(),
                             data = data, pageNumber = index + 1, play = play, theme = theme,
                             fontSize = vm.fontSize, tajweed = vm.tajweedOn, onAyahTap = onTap,
+                    onSurahClick = { picker = 1 },
                         )
                         PageSeparator(index + 1, theme)
                     }
@@ -172,6 +230,7 @@ fun ReaderScreen(
                     ayahs = data.byPage[index + 1].orEmpty(),
                     data = data, pageNumber = index + 1, play = play, theme = theme,
                     fontSize = vm.fontSize, tajweed = vm.tajweedOn, onAyahTap = onTap,
+                    onSurahClick = { picker = 1 },
                 )
             }
         }
@@ -212,13 +271,14 @@ fun MushafPage(
     fontSize: Float,
     tajweed: Boolean,
     onAyahTap: (Ayah) -> Unit,
+    onSurahClick: (() -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize().background(theme.page)) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PageContent(ayahs, data, pageNumber, play, theme, fontSize, tajweed, onAyahTap)
+            PageContent(ayahs, data, pageNumber, play, theme, fontSize, tajweed, onAyahTap, onSurahClick)
             Spacer(Modifier.height(10.dp))
             Text(pageNumber.toString(), color = theme.text, fontSize = 30.sp, fontFamily = FontFamily.Serif)
             Spacer(Modifier.height(10.dp))
@@ -237,6 +297,7 @@ fun PageContent(
     fontSize: Float,
     tajweed: Boolean,
     onAyahTap: (Ayah) -> Unit,
+    onSurahClick: (() -> Unit)? = null,
 ) {
     Column(
         Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -257,7 +318,7 @@ fun PageContent(
         for (block in blocks) {
             val head = block.first()
             if (head.numberInSurah == 1) {
-                SurahHeader(data.surah(head.surah).name, theme)
+                SurahHeader(data.surah(head.surah).name, theme, onSurahClick)
                 if (head.surah != 1 && head.surah != 9) {
                     Text(BASMALA, fontFamily = AppFonts.quran, fontSize = fontSize.sp, color = theme.text, textAlign = TextAlign.Center)
                 }
@@ -325,9 +386,11 @@ private fun ayahText(
 }
 
 @Composable
-private fun SurahHeader(name: String, theme: ReaderTheme) {
+private fun SurahHeader(name: String, theme: ReaderTheme, onClick: (() -> Unit)? = null) {
     Box(
         Modifier.fillMaxWidth().height(52.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(theme.header, RoundedCornerShape(26.dp))
             .border(1.5.dp, theme.headerText.copy(alpha = 0.6f), RoundedCornerShape(26.dp)),
         contentAlignment = Alignment.Center,
@@ -347,6 +410,8 @@ private fun ReaderHeader(
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
     onBookmark: () -> Unit,
+    onSurahClick: () -> Unit,
+    onJuzClick: () -> Unit,
 ) {
     val ink = theme.headerText
     Row(
@@ -354,9 +419,9 @@ private fun ReaderHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        HeaderPill(surah, theme, Modifier.weight(1f))
+        HeaderPill(surah, theme, Modifier.weight(1f), onSurahClick)
         Text(page, color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        HeaderPill(juz, theme, Modifier.weight(1f))
+        HeaderPill(juz, theme, Modifier.weight(1f), onJuzClick)
         IconButton(onClick = onBookmark, modifier = Modifier.size(36.dp)) {
             Icon(
                 if (marked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
@@ -379,13 +444,87 @@ private fun ReaderHeader(
 }
 
 @Composable
-private fun HeaderPill(text: String, theme: ReaderTheme, modifier: Modifier) {
+private fun HeaderPill(text: String, theme: ReaderTheme, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier.height(40.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
             .background(theme.header, RoundedCornerShape(10.dp))
             .border(1.dp, theme.headerText.copy(alpha = 0.55f), RoundedCornerShape(10.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, color = theme.headerText, fontFamily = AppFonts.quran, fontSize = 15.sp, maxLines = 1)
+    }
+}
+
+
+data class JumpItem(val number: Int, val name: String, val info: String, val page: Int)
+
+/** قائمة اختيار السورة أو الجزء والانتقال لها (بنفس شكل قائمة القرّاء) */
+@Composable
+private fun JumpPicker(
+    title: String,
+    items: List<JumpItem>,
+    selected: Int,
+    theme: ReaderTheme,
+    onPick: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val listState = rememberLazyListState(initialFirstVisibleItemIndex = (selected - 3).coerceAtLeast(0))
+        Column(
+            Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.88f)
+                .clip(RoundedCornerShape(24.dp))
+                .background(theme.page)
+                .border(1.5.dp, theme.accent.copy(alpha = 0.6f), RoundedCornerShape(24.dp)),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().background(theme.bar).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(title, color = theme.headerText, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(
+                    "إغلاق", color = theme.headerText, fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDismiss).padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                itemsIndexed(items, key = { _, it -> it.number }) { _, item ->
+                    val isSel = item.number == selected
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                            .background(if (isSel) theme.highlight else Color.Transparent)
+                            .clickable { onPick(item.page) }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            Modifier.size(40.dp).clip(CircleShape)
+                                .then(
+                                    if (isSel) Modifier.background(theme.header)
+                                    else Modifier.border(1.dp, theme.accent.copy(alpha = 0.6f), CircleShape),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                Arabic.digits(item.number),
+                                color = if (isSel) theme.headerText else theme.accent,
+                                fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                            )
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(item.name, fontFamily = AppFonts.quran, fontSize = 19.sp, color = theme.text)
+                            Text(item.info, fontSize = 12.sp, color = theme.text.copy(alpha = 0.6f))
+                        }
+                        if (isSel) Text("أنت هنا", color = theme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
     }
 }

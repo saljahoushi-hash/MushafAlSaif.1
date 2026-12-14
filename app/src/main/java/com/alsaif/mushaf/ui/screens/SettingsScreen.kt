@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.ui.screens
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,13 +60,13 @@ fun SettingsScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
     val theme = vm.readerTheme
 
     Column(Modifier.fillMaxSize().background(Black)) {
-        TopBar("ألوان المصحف والخط", onBack = onBack)
+        TopBar(tr("ألوان المصحف والخط", "রং ও ফন্ট"), onBack = onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // معاينة مباشرة
-            SectionTitle("معاينة")
+            SectionTitle(tr("معاينة", "প্রিভিউ"))
             Box(Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(12.dp)).background(theme.screen)) {
                 MushafPage(
                     ayahs = data.byPage[1].orEmpty(),
@@ -78,7 +81,7 @@ fun SettingsScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
             }
 
             // اختيار الثيم
-            SectionTitle("لون صفحة المصحف")
+            SectionTitle(tr("لون صفحة المصحف", "পৃষ্ঠার রং"))
             READER_THEMES.withIndex().chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { (i, t) ->
@@ -91,7 +94,7 @@ fun SettingsScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
             }
 
             // حجم الخط
-            SectionTitle("حجم خط المصحف")
+            SectionTitle(tr("حجم خط المصحف", "ফন্টের আকার"))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SizeButton("أ-", small = true) { vm.changeFontSize((vm.fontSize - 2).coerceAtLeast(MIN_FONT)) }
                 Slider(
@@ -108,15 +111,15 @@ fun SettingsScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
                 SizeButton("أ+", small = false) { vm.changeFontSize((vm.fontSize + 2).coerceAtMost(MAX_FONT)) }
             }
             Text(
-                "الحجم الحالي: ${Arabic.digits(vm.fontSize.roundToInt())} — وتقدر تكبّر وتصغّر بإصبعين داخل المصحف",
+                tr("الحجم الحالي: ${num(vm.fontSize.roundToInt())} — وتقدر تكبّر وتصغّر بإصبعين داخل المصحف", "বর্তমান আকার: ${num(vm.fontSize.roundToInt())} — দুই আঙুল দিয়েও বড়-ছোট করা যায়"),
                 color = Muted, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally),
             )
 
             // طريقة التصفح
-            SectionTitle("طريقة تصفّح الصفحات")
+            SectionTitle(tr("طريقة تصفّح الصفحات", "পৃষ্ঠা দেখার ধরন"))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ModeChip("متتالية (تمرير للأسفل)", vm.continuous, Modifier.weight(1f)) { vm.setContinuousMode(true) }
-                ModeChip("صفحة صفحة (سحب جانبي)", !vm.continuous, Modifier.weight(1f)) { vm.setContinuousMode(false) }
+                ModeChip(tr("متتالية (تمرير للأسفل)", "ধারাবাহিক (নিচে স্ক্রল)"), vm.continuous, Modifier.weight(1f)) { vm.setContinuousMode(true) }
+                ModeChip(tr("صفحة صفحة (سحب جانبي)", "এক এক পৃষ্ঠা (পাশে সোয়াইপ)"), !vm.continuous, Modifier.weight(1f)) { vm.setContinuousMode(false) }
             }
 
             // التجويد
@@ -125,9 +128,9 @@ fun SettingsScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    SectionTitle("تلوين أحكام التجويد")
+                    SectionTitle(tr("تلوين أحكام التجويد", "তাজবীদের রং"))
                     if (data.ayahs.first().tajweed.isEmpty()) {
-                        Text("يحتاج اتصال إنترنت مرة وحدة لتحميل نسخة التجويد، أعد فتح التطبيق", color = Muted, fontSize = 12.sp)
+                        Text(tr("يحتاج اتصال إنترنت مرة وحدة لتحميل نسخة التجويد، أعد فتح التطبيق", "তাজবীদ সংস্করণ একবার ডাউনলোড করতে ইন্টারনেট লাগবে, অ্যাপটি আবার খুলুন"), color = Muted, fontSize = 12.sp)
                     }
                 }
                 Switch(
@@ -181,7 +184,7 @@ private fun ThemeCard(t: ReaderTheme, selected: Boolean, modifier: Modifier, onC
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(Gold),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Check, "مختار", tint = com.alsaif.mushaf.ui.theme.OnAccent, modifier = Modifier.size(16.dp)) }
+                ) { Icon(Icons.Filled.Check, tr("مختار", "নির্বাচিত"), tint = com.alsaif.mushaf.ui.theme.OnAccent, modifier = Modifier.size(16.dp)) }
             }
         }
         Text(

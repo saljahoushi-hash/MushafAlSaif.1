@@ -110,17 +110,17 @@ private fun Splash(error: String?, onRetry: () -> Unit) {
     ) {
         MushafLogo(Modifier.size(140.dp))
         Spacer(Modifier.height(20.dp))
-        Text("القرآن الكريم", fontFamily = AppFonts.logo, fontWeight = FontWeight.Bold, fontSize = 40.sp, color = GoldLight)
+        Text(tr("القرآن الكريم", "আল-কুরআনুল কারীম"), fontFamily = AppFonts.logo, fontWeight = FontWeight.Bold, fontSize = 40.sp, color = GoldLight)
         Spacer(Modifier.height(28.dp))
         if (error == null) {
             CircularProgressIndicator(color = Gold)
             Spacer(Modifier.height(14.dp))
-            Text("جاري تجهيز المصحف…\nفي أول تشغيل يتم تحميل النص مرة واحدة", color = Muted, textAlign = TextAlign.Center)
+            Text(tr("جاري تجهيز المصحف…\nفي أول تشغيل يتم تحميل النص مرة واحدة", "কুরআন প্রস্তুত হচ্ছে…\nপ্রথমবার চালু করলে একবার লেখা ডাউনলোড হবে"), color = Muted, textAlign = TextAlign.Center)
         } else {
-            Text("تعذّر تحميل المصحف. تأكد من الاتصال بالإنترنت في أول تشغيل.", color = Muted, textAlign = TextAlign.Center)
+            Text(tr("تعذّر تحميل المصحف. تأكد من الاتصال بالإنترنت في أول تشغيل.", "কুরআন লোড করা যায়নি। প্রথমবার চালু করার সময় ইন্টারনেট সংযোগ নিশ্চিত করুন।"), color = Muted, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
             Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = com.alsaif.mushaf.ui.theme.OnAccent)) {
-                Text("إعادة المحاولة")
+                Text(tr("إعادة المحاولة", "আবার চেষ্টা করুন"))
             }
         }
     }

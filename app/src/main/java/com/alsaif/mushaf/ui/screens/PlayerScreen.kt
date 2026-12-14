@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.ui.screens
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,13 +69,13 @@ fun PlayerScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
     val downloaded = remember(surahNo, vm.reciterIndex, vm.download) { vm.isSurahDownloaded(surahNo) }
 
     Column(Modifier.fillMaxSize().background(Black)) {
-        TopBar("التلاوة", onBack = onBack) {
+        TopBar(tr("التلاوة", "তিলাওয়াত"), onBack = onBack) {
             val dl = vm.download
             when {
                 dl != null -> Text("${(dl.first * 100) / dl.second}٪", color = Gold, fontSize = 12.sp)
-                downloaded -> Icon(Icons.Filled.CheckCircle, "السورة محمّلة", tint = Gold)
+                downloaded -> Icon(Icons.Filled.CheckCircle, tr("السورة محمّلة", "সূরা ডাউনলোড হয়েছে"), tint = Gold)
                 else -> IconButton(onClick = { vm.downloadSurah(surahNo) }) {
-                    Icon(Icons.Filled.Download, "تحميل السورة للاستماع بدون إنترنت", tint = Gold)
+                    Icon(Icons.Filled.Download, tr("تحميل السورة للاستماع بدون إنترنت", "ইন্টারনেট ছাড়া শোনার জন্য সূরা ডাউনলোড করুন"), tint = Gold)
                 }
             }
         }
@@ -90,14 +93,14 @@ fun PlayerScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
             ) {
                 MushafLogo(Modifier.size(130.dp))
             }
-            Text("سورة ${surah.name}", fontFamily = AppFonts.quran, fontSize = 30.sp, color = GoldLight)
+            Text(tr("سورة ", "সূরা ") + surah.name, fontFamily = AppFonts.quran, fontSize = 30.sp, color = GoldLight)
             val ayahLabel = when {
-                play.surah == 0 -> "اضغط تشغيل للبدء"
-                play.ayah == 0 -> "البسملة"
-                else -> "الآية ${Arabic.digits(play.ayah)} من ${Arabic.digits(surah.ayahCount)}"
+                play.surah == 0 -> tr("اضغط تشغيل للبدء", "শুরু করতে চালান চাপুন")
+                play.ayah == 0 -> tr("البسملة", "বিসমিল্লাহ")
+                else -> tr("الآية ${num(play.ayah)} من ${num(surah.ayahCount)}", "আয়াত ${num(play.ayah)} / ${num(surah.ayahCount)}")
             }
             Text("${vm.reciter.name} · $ayahLabel", color = Muted, fontSize = 14.sp)
-            if (vm.downloadError) Text("تعذّر التحميل، تحقق من الإنترنت", color = Gold, fontSize = 12.sp)
+            if (vm.downloadError) Text(tr("تعذّر التحميل، تحقق من الإنترنت", "ডাউনলোড হয়নি, ইন্টারনেট পরীক্ষা করুন"), color = Gold, fontSize = 12.sp)
             Spacer(Modifier.height(4.dp))
             Bar(if (play.surah > 0) play.ayah / surah.ayahCount.toFloat() else 0f)
         }
@@ -115,13 +118,13 @@ fun PlayerScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) { Text("${play.speed}×", color = Ink, fontSize = 12.sp) }
             IconButton(onClick = { vm.audio.next() }, modifier = Modifier.padding(horizontal = 6.dp).size(56.dp)) {
-                Icon(Icons.Filled.SkipNext, "الآية التالية", tint = Ink, modifier = Modifier.size(32.dp))
+                Icon(Icons.Filled.SkipNext, tr("الآية التالية", "পরের আয়াত"), tint = Ink, modifier = Modifier.size(32.dp))
             }
             GoldPlayButton(play.playing, 78) {
                 if (play.surah == 0) vm.playFrom(surahNo, 1) else vm.audio.toggle()
             }
             IconButton(onClick = { vm.audio.previous() }, modifier = Modifier.padding(horizontal = 6.dp).size(56.dp)) {
-                Icon(Icons.Filled.SkipPrevious, "الآية السابقة", tint = Ink, modifier = Modifier.size(32.dp))
+                Icon(Icons.Filled.SkipPrevious, tr("الآية السابقة", "আগের আয়াত"), tint = Ink, modifier = Modifier.size(32.dp))
             }
             Box(Modifier.size(52.dp))
         }
@@ -132,7 +135,7 @@ fun PlayerScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("تكرار الآية:", color = Muted, fontSize = 13.sp)
+            Text(tr("تكرار الآية:", "আয়াত পুনরাবৃত্তি:"), color = Muted, fontSize = 13.sp)
             listOf(1, 3, 5, 10).forEach { n ->
                 val selected = vm.repeatCount == n
                 Box(
@@ -161,7 +164,7 @@ fun PlayerScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
                 .padding(top = 16.dp),
         ) {
             Text(
-                "اختر القارئ", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Gold,
+                tr("اختر القارئ", "ক্বারী নির্বাচন করুন"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Gold,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
             LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -182,7 +185,7 @@ fun PlayerScreen(vm: MushafViewModel, data: QuranData, onBack: () -> Unit) {
                             Text(r.name.take(1), color = if (selected) Black else GoldLight, fontWeight = FontWeight.SemiBold)
                         }
                         Text(r.name, fontSize = 15.sp, color = if (selected) GoldLight else Ink, modifier = Modifier.weight(1f))
-                        if (selected) Text("مختار", color = Gold, fontSize = 12.sp)
+                        if (selected) Text(tr("مختار", "নির্বাচিত"), color = Gold, fontSize = 12.sp)
                     }
                 }
             }

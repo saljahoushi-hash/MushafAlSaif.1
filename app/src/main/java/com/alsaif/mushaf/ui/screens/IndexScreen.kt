@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.ui.screens
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,9 +60,9 @@ fun IndexScreen(
     val play by vm.audio.state.collectAsState()
 
     Column(Modifier.fillMaxSize().background(Black)) {
-        TopBar("الفهرس", onBack = onBack)
+        TopBar(tr("الفهرس", "সূচি"), onBack = onBack)
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            listOf("السور", "الأجزاء", "العلامات").forEachIndexed { i, label ->
+            listOf(tr("السور", "সূরা"), tr("الأجزاء", "পারা"), tr("العلامات", "বুকমার্ক")).forEachIndexed { i, label ->
                 val selected = tab == i
                 Column(Modifier.weight(1f).clickable { tab = i }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -90,10 +93,10 @@ fun IndexScreen(
                                 Text(Arabic.digits(s.number), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = GoldLight)
                             }
                             Column(Modifier.weight(1f)) {
-                                Text("سورة ${s.name}", fontSize = 20.sp, fontFamily = AppFonts.quran, color = Ink)
-                                Text("${s.revelation} · ${Arabic.digits(s.ayahCount)} آية", fontSize = 12.sp, color = Muted)
+                                Text(tr("سورة ", "সূরা ") + s.name, fontSize = 20.sp, fontFamily = AppFonts.quran, color = Ink)
+                                Text("${s.revelation} · ${num(s.ayahCount)} " + tr("آية", "আয়াত"), fontSize = 12.sp, color = Muted)
                             }
-                            Text("ص ${Arabic.digits(s.startPage)}", fontSize = 12.sp, color = Gold)
+                            Text(tr("ص ", "পৃ. ") + num(s.startPage), fontSize = 12.sp, color = Gold)
                         }
                         Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
                     }
@@ -111,7 +114,7 @@ fun IndexScreen(
                             Modifier.luxCard(16).clickable { onOpenPage(data.juzStartPage(juz)) }.padding(vertical = 16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text("الجزء", fontSize = 11.sp, color = Muted)
+                            Text(tr("الجزء", "পারা"), fontSize = 11.sp, color = Muted)
                             Text(Arabic.digits(juz), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = GoldLight)
                         }
                     }
@@ -121,7 +124,7 @@ fun IndexScreen(
                     val pages = vm.bookmarks.sorted()
                     if (pages.isEmpty()) {
                         Text(
-                            "لا توجد علامات بعد.\nاضغط رمز العلامة أعلى صفحة المصحف لحفظها هنا.",
+                            tr("لا توجد علامات بعد.\nاضغط رمز العلامة أعلى صفحة المصحف لحفظها هنا.", "এখনও কোনো বুকমার্ক নেই।\nকুরআনের পৃষ্ঠার উপরে বুকমার্ক চিহ্নে চাপ দিয়ে এখানে সংরক্ষণ করুন।"),
                             color = Muted, textAlign = TextAlign.Center,
                             modifier = Modifier.align(Alignment.Center).padding(32.dp),
                         )
@@ -134,10 +137,10 @@ fun IndexScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("سورة ${data.surah(a.surah).name}", fontSize = 16.sp, color = Ink)
-                                        Text("الجزء ${Arabic.digits(a.juz)}", fontSize = 12.sp, color = Muted)
+                                        Text(tr("سورة ", "সূরা ") + data.surah(a.surah).name, fontSize = 16.sp, color = Ink)
+                                        Text(tr("الجزء ", "পারা ") + num(a.juz), fontSize = 12.sp, color = Muted)
                                     }
-                                    Text("صفحة ${Arabic.digits(page)}", color = Gold, fontSize = 13.sp)
+                                    Text(tr("صفحة ", "পৃষ্ঠা ") + num(page), color = Gold, fontSize = 13.sp)
                                 }
                             }
                         }

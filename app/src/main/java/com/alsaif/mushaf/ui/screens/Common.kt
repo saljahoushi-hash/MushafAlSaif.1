@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.ui.screens
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -58,7 +61,7 @@ fun TopBar(title: String, subtitle: String? = null, onBack: (() -> Unit)?, actio
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "رجوع", tint = Gold) }
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("رجوع", "ফিরে যান"), tint = Gold) }
             } else {
                 Box(Modifier.size(48.dp))
             }
@@ -77,10 +80,10 @@ fun BottomNav(current: Tab, onTab: (Tab) -> Unit) {
     Column(Modifier.background(Black)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-            NavItem(Icons.Filled.Home, "الرئيسية", current == Tab.Home) { onTab(Tab.Home) }
-            NavItem(Icons.AutoMirrored.Filled.List, "الفهرس", current == Tab.Index) { onTab(Tab.Index) }
-            NavItem(Icons.Filled.Headphones, "الاستماع", current == Tab.Player) { onTab(Tab.Player) }
-            NavItem(Icons.Filled.Bookmark, "المحفوظات", current == Tab.Bookmarks) { onTab(Tab.Bookmarks) }
+            NavItem(Icons.Filled.Home, tr("الرئيسية", "হোম"), current == Tab.Home) { onTab(Tab.Home) }
+            NavItem(Icons.AutoMirrored.Filled.List, tr("الفهرس", "সূচি"), current == Tab.Index) { onTab(Tab.Index) }
+            NavItem(Icons.Filled.Headphones, tr("الاستماع", "শুনুন"), current == Tab.Player) { onTab(Tab.Player) }
+            NavItem(Icons.Filled.Bookmark, tr("المحفوظات", "বুকমার্ক"), current == Tab.Bookmarks) { onTab(Tab.Bookmarks) }
         }
     }
 }
@@ -110,7 +113,7 @@ fun GoldPlayButton(playing: Boolean, size: Int, onClick: () -> Unit) {
     ) {
         Icon(
             if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-            if (playing) "إيقاف مؤقت" else "تشغيل",
+            if (playing) tr("إيقاف مؤقت", "বিরতি") else tr("تشغيل", "চালান"),
             tint = com.alsaif.mushaf.ui.theme.OnAccent,
             modifier = Modifier.size((size * 0.46f).dp),
         )
@@ -121,9 +124,9 @@ fun GoldPlayButton(playing: Boolean, size: Int, onClick: () -> Unit) {
 @Composable
 fun MiniPlayer(state: PlayState, data: QuranData, reciterName: String, onToggle: () -> Unit, onOpen: () -> Unit, hint: String? = null) {
     val title = if (state.surah > 0) {
-        val ayah = if (state.ayah == 0) "البسملة" else "الآية ${Arabic.digits(state.ayah)}"
-        "سورة ${data.surah(state.surah).name} · $ayah"
-    } else "المس أي آية لتظليلها، ثم ▶ للتشغيل"
+        val ayah = if (state.ayah == 0) tr("البسملة", "বিসমিল্লাহ") else tr("الآية ", "আয়াত ") + num(state.ayah)
+        tr("سورة ", "সূরা ") + "${data.surah(state.surah).name} · $ayah"
+    } else tr("المس أي آية لتظليلها، ثم ▶ للتشغيل", "যেকোনো আয়াতে চাপ দিন, তারপর ▶ চাপুন")
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(18.dp)).background(Surface2)

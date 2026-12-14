@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.ui.screens
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -153,9 +156,9 @@ fun ReaderScreen(
 
     Column(Modifier.fillMaxSize().background(Black)) {
         ReaderHeader(
-            surah = "${Arabic.digits(first.surah)} سُورَةُ ${data.surah(first.surah).name}",
-            juz = "الجُزْءُ ${Arabic.digits(first.juz)}",
-            page = Arabic.digits(page),
+            surah = tr("${Arabic.digits(first.surah)} سُورَةُ ${data.surah(first.surah).name}", "${num(first.surah)} · সূরা ${data.surah(first.surah).name}"),
+            juz = tr("الجُزْءُ ${Arabic.digits(first.juz)}", "পারা ${num(first.juz)}"),
+            page = num(page),
             theme = theme,
             marked = page in vm.bookmarks,
             onBack = onBack,
@@ -167,12 +170,12 @@ fun ReaderScreen(
 
         if (picker == 1) {
             JumpPicker(
-                title = "اختر السورة",
+                title = tr("اختر السورة", "সূরা নির্বাচন করুন"),
                 items = data.surahs.map { s ->
                     JumpItem(
                         number = s.number,
                         name = "سُورَةُ ${s.name}",
-                        info = "${s.revelation} · ${Arabic.digits(s.ayahCount)} آية · صفحة ${Arabic.digits(s.startPage)}",
+                        info = tr("${s.revelation} · ${num(s.ayahCount)} آية · صفحة ${num(s.startPage)}", "${s.revelation} · ${num(s.ayahCount)} আয়াত · পৃষ্ঠা ${num(s.startPage)}"),
                         page = s.startPage,
                     )
                 },
@@ -184,14 +187,14 @@ fun ReaderScreen(
         }
         if (picker == 2) {
             JumpPicker(
-                title = "اختر الجزء",
+                title = tr("اختر الجزء", "পারা নির্বাচন করুন"),
                 items = (1..30).map { j ->
                     val pg = data.juzStartPage(j)
                     val a = data.firstAyahOnPage(pg)
                     JumpItem(
                         number = j,
-                        name = "الجُزْءُ ${Arabic.digits(j)}",
-                        info = "يبدأ من سورة ${data.surah(a.surah).name} · صفحة ${Arabic.digits(pg)}",
+                        name = tr("الجُزْءُ ${Arabic.digits(j)}", "পারা ${num(j)}"),
+                        info = tr("يبدأ من سورة ${data.surah(a.surah).name} · صفحة ${num(pg)}", "সূরা ${data.surah(a.surah).name} থেকে শুরু · পৃষ্ঠা ${num(pg)}"),
                         page = pg,
                     )
                 },
@@ -243,7 +246,7 @@ fun ReaderScreen(
             onToggle = { vm.togglePlay(page) },
             onOpen = onOpenPlayer,
             hint = when {
-                selected != null && !play.playing -> "اضغط ▶ للتشغيل من الآية ${Arabic.digits(selected.second)}"
+                selected != null && !play.playing -> tr("اضغط ▶ للتشغيل من الآية ${num(selected.second)}", "আয়াত ${num(selected.second)} থেকে শুরু করতে ▶ চাপুন")
                 play.surah == 0 -> vm.reciter.name
                 else -> null
             },
@@ -434,7 +437,7 @@ private fun ReaderHeader(
         IconButton(onClick = onBookmark, modifier = Modifier.size(36.dp)) {
             Icon(
                 if (marked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                if (marked) "إزالة العلامة" else "حفظ علامة",
+                if (marked) tr("إزالة العلامة", "বুকমার্ক সরান") else tr("حفظ علامة", "বুকমার্ক করুন"),
                 tint = ink,
             )
         }
@@ -444,10 +447,10 @@ private fun ReaderHeader(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(Icons.Filled.Palette, null, tint = ink, modifier = Modifier.size(22.dp))
-            Text("الألوان", color = ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(tr("الألوان", "রং"), color = ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Filled.KeyboardArrowLeft, "رجوع", tint = ink, modifier = Modifier.size(32.dp))
+            Icon(Icons.Filled.KeyboardArrowLeft, tr("رجوع", "ফিরে যান"), tint = ink, modifier = Modifier.size(32.dp))
         }
     }
 }
@@ -493,7 +496,7 @@ private fun JumpPicker(
             ) {
                 Text(title, color = theme.headerText, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text(
-                    "إغلاق", color = theme.headerText, fontSize = 14.sp,
+                    tr("إغلاق", "বন্ধ করুন"), color = theme.headerText, fontSize = 14.sp,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDismiss).padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
@@ -521,7 +524,7 @@ private fun JumpPicker(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                Arabic.digits(item.number),
+                                num(item.number),
                                 color = if (isSel) theme.headerText else theme.accent,
                                 fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
                             )
@@ -530,7 +533,7 @@ private fun JumpPicker(
                             Text(item.name, fontFamily = AppFonts.quran, fontSize = 19.sp, color = theme.text)
                             Text(item.info, fontSize = 12.sp, color = theme.text.copy(alpha = 0.6f))
                         }
-                        if (isSel) Text("أنت هنا", color = theme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        if (isSel) Text(tr("أنت هنا", "আপনি এখানে"), color = theme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

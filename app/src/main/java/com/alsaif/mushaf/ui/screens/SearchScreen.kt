@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.ui.screens
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -51,11 +54,11 @@ fun SearchScreen(data: QuranData, onBack: () -> Unit, onOpenPage: (Int) -> Unit)
     val ayahs = remember(q) { data.search(query) }
 
     Column(Modifier.fillMaxSize().background(Black)) {
-        TopBar("البحث", onBack = onBack)
+        TopBar(tr("البحث", "অনুসন্ধান"), onBack = onBack)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("اكتب اسم سورة أو كلمات من آية", color = Muted) },
+            placeholder = { Text(tr("اكتب اسم سورة أو كلمات من آية", "সূরার নাম বা আয়াতের শব্দ লিখুন (আরবিতে)"), color = Muted) },
             leadingIcon = { Icon(Icons.Filled.Search, null, tint = Gold) },
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
@@ -72,10 +75,10 @@ fun SearchScreen(data: QuranData, onBack: () -> Unit, onOpenPage: (Int) -> Unit)
         )
         LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp)) {
             if (surahs.isNotEmpty()) {
-                item { SectionTitle("السور") }
+                item { SectionTitle(tr("السور", "সূরা")) }
                 items(surahs) { s ->
                     Text(
-                        "سورة ${s.name} · صفحة ${Arabic.digits(s.startPage)}",
+                        tr("سورة ${s.name} · صفحة ${num(s.startPage)}", "সূরা ${s.name} · পৃষ্ঠা ${num(s.startPage)}"),
                         color = Ink, fontSize = 16.sp,
                         modifier = Modifier.fillMaxWidth().clickable { onOpenPage(s.startPage) }.padding(vertical = 12.dp),
                     )
@@ -83,7 +86,7 @@ fun SearchScreen(data: QuranData, onBack: () -> Unit, onOpenPage: (Int) -> Unit)
                 }
             }
             if (ayahs.isNotEmpty()) {
-                item { SectionTitle("الآيات (${Arabic.digits(ayahs.size)})") }
+                item { SectionTitle(tr("الآيات", "আয়াত") + " (${num(ayahs.size)})") }
                 items(ayahs) { a ->
                     Column(Modifier.fillMaxWidth().clickable { onOpenPage(a.page) }.padding(vertical = 10.dp)) {
                         Text(
@@ -91,7 +94,7 @@ fun SearchScreen(data: QuranData, onBack: () -> Unit, onOpenPage: (Int) -> Unit)
                             maxLines = 3, overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            "سورة ${data.surah(a.surah).name} · الآية ${Arabic.digits(a.numberInSurah)} · صفحة ${Arabic.digits(a.page)}",
+                            tr("سورة ${data.surah(a.surah).name} · الآية ${num(a.numberInSurah)} · صفحة ${num(a.page)}", "সূরা ${data.surah(a.surah).name} · আয়াত ${num(a.numberInSurah)} · পৃষ্ঠা ${num(a.page)}"),
                             color = Gold, fontSize = 12.sp,
                         )
                     }
@@ -99,7 +102,7 @@ fun SearchScreen(data: QuranData, onBack: () -> Unit, onOpenPage: (Int) -> Unit)
                 }
             }
             if (q.length >= 2 && surahs.isEmpty() && ayahs.isEmpty()) {
-                item { Text("لا توجد نتائج", color = Muted, modifier = Modifier.padding(24.dp)) }
+                item { Text(tr("لا توجد نتائج", "কোনো ফলাফল নেই"), color = Muted, modifier = Modifier.padding(24.dp)) }
             }
         }
     }

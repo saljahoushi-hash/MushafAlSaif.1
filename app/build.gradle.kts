@@ -14,8 +14,8 @@ android {
         applicationId = "com.alsaif.mushaf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "8.0"
+        versionCode = 9
+        versionName = "9.0"
     }
 
     // مفتاح توقيع ثابت: يخلّي كل نسخة جديدة تتثبت فوق القديمة بدون حذف
@@ -48,6 +48,21 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    // نسختان: العربية الأصلية، ونسخة فيها ترجمة المعاني بالبنغالية تحت كل آية
+    flavorDimensions += "lang"
+    productFlavors {
+        create("arabic") {
+            dimension = "lang"
+            buildConfigField("boolean", "BANGLA_UI", "false")
+        }
+        create("bangla") {
+            dimension = "lang"
+            applicationIdSuffix = ".bn"
+            buildConfigField("boolean", "BANGLA_UI", "true")
+        }
     }
 }
 

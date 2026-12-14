@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.ui.screens
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,7 +94,7 @@ fun HomeScreen(vm: MushafViewModel, data: QuranData, open: (Screen) -> Unit, onT
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Icon(Icons.Filled.Palette, null, tint = OnAccent, modifier = Modifier.size(20.dp))
-                        Text("الألوان", color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(tr("الألوان", "রং"), color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Text("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", fontFamily = AppFonts.quran, color = OnAccent, fontSize = 22.sp)
@@ -103,7 +106,7 @@ fun HomeScreen(vm: MushafViewModel, data: QuranData, open: (Screen) -> Unit, onT
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Icon(Icons.Filled.Search, null, tint = Gold)
-                    Text("ابحث عن سورة أو آية", color = Muted, fontSize = 15.sp)
+                    Text(tr("ابحث عن سورة أو آية", "সূরা বা আয়াত খুঁজুন"), color = Muted, fontSize = 15.sp)
                 }
             }
 
@@ -114,18 +117,18 @@ fun HomeScreen(vm: MushafViewModel, data: QuranData, open: (Screen) -> Unit, onT
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("متابعة القراءة", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("صفحة ${Arabic.digits(vm.lastPage)} من ${Arabic.digits(data.pageCount)}", color = Muted, fontSize = 12.sp)
+                    Text(tr("متابعة القراءة", "পড়া চালিয়ে যান"), color = Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(tr("صفحة ${num(vm.lastPage)} من ${num(data.pageCount)}", "পৃষ্ঠা ${num(vm.lastPage)} / ${num(data.pageCount)}"), color = Muted, fontSize = 12.sp)
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("سورة ${data.surah(last.surah).name}", fontFamily = AppFonts.quran, fontSize = 24.sp, color = Ink)
-                        Text("الآية ${Arabic.digits(last.numberInSurah)} · الجزء ${Arabic.digits(last.juz)}", fontSize = 13.sp, color = Muted)
+                        Text(tr("سورة ", "সূরা ") + data.surah(last.surah).name, fontFamily = AppFonts.quran, fontSize = 24.sp, color = Ink)
+                        Text(tr("الآية ${num(last.numberInSurah)} · الجزء ${num(last.juz)}", "আয়াত ${num(last.numberInSurah)} · পারা ${num(last.juz)}"), fontSize = 13.sp, color = Muted)
                     }
                     Box(
                         Modifier.clip(RoundedCornerShape(14.dp)).background(GoldGradient)
                             .padding(horizontal = 22.dp, vertical = 12.dp),
-                    ) { Text("متابعة", color = OnAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text(tr("متابعة", "চালিয়ে যান"), color = OnAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 }
                 Bar(vm.lastPage / data.pageCount.toFloat())
             }
@@ -135,10 +138,10 @@ fun HomeScreen(vm: MushafViewModel, data: QuranData, open: (Screen) -> Unit, onT
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceAround,
             ) {
-                QuickAction(Icons.AutoMirrored.Filled.List, "الفهرس") { onTab(Tab.Index) }
-                QuickAction(Icons.Filled.Headphones, "الاستماع") { onTab(Tab.Player) }
-                QuickAction(Icons.Filled.Bookmark, "العلامات") { onTab(Tab.Bookmarks) }
-                QuickAction(Icons.AutoMirrored.Filled.MenuBook, "الأجزاء") { open(Screen.Index(1)) }
+                QuickAction(Icons.AutoMirrored.Filled.List, tr("الفهرس", "সূচি")) { onTab(Tab.Index) }
+                QuickAction(Icons.Filled.Headphones, tr("الاستماع", "শুনুন")) { onTab(Tab.Player) }
+                QuickAction(Icons.Filled.Bookmark, tr("العلامات", "বুকমার্ক")) { onTab(Tab.Bookmarks) }
+                QuickAction(Icons.AutoMirrored.Filled.MenuBook, tr("الأجزاء", "পারা")) { open(Screen.Index(1)) }
             }
 
             // آية اليوم
@@ -147,14 +150,14 @@ fun HomeScreen(vm: MushafViewModel, data: QuranData, open: (Screen) -> Unit, onT
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("✦  آية اليوم  ✦", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(tr("✦  آية اليوم  ✦", "✦  আজকের আয়াত  ✦"), color = Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Text(
                     daily.text, fontFamily = AppFonts.quran, fontSize = 23.sp, lineHeight = 46.sp,
                     color = Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
                 GoldDivider(Modifier.fillMaxWidth().height(10.dp).padding(horizontal = 50.dp))
                 Text(
-                    "سورة ${data.surah(daily.surah).name} · الآية ${Arabic.digits(daily.numberInSurah)}",
+                    tr("سورة ${data.surah(daily.surah).name} · الآية ${num(daily.numberInSurah)}", "সূরা ${data.surah(daily.surah).name} · আয়াত ${num(daily.numberInSurah)}"),
                     color = Muted, fontSize = 12.sp,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -165,13 +168,13 @@ fun HomeScreen(vm: MushafViewModel, data: QuranData, open: (Screen) -> Unit, onT
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(Icons.Filled.PlayArrow, null, tint = OnAccent, modifier = Modifier.size(18.dp))
-                        Text("استمع", color = OnAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(tr("استمع", "শুনুন"), color = OnAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                     Box(
                         Modifier.clip(RoundedCornerShape(20.dp)).border(1.dp, Gold, RoundedCornerShape(20.dp))
                             .clickable { open(Screen.Reader(daily.page)) }
                             .padding(horizontal = 16.dp, vertical = 10.dp),
-                    ) { Text("افتح الصفحة", color = Gold, fontSize = 13.sp) }
+                    ) { Text(tr("افتح الصفحة", "পৃষ্ঠা খুলুন"), color = Gold, fontSize = 13.sp) }
                 }
             }
             Spacer(Modifier.height(24.dp))

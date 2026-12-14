@@ -220,7 +220,7 @@ object QuranRepository {
             surahs += Surah(
                 number = number,
                 name = name,
-                revelation = if (s.getString("revelationType") == "Meccan") "مكية" else "مدنية",
+                revelation = if (s.getString("revelationType") == "Meccan") com.alsaif.mushaf.tr("مكية", "মাক্কী") else com.alsaif.mushaf.tr("مدنية", "মাদানী"),
                 ayahCount = arr.length(),
                 startPage = arr.getJSONObject(0).getInt("page"),
             )

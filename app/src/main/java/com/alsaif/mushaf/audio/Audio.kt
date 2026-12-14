@@ -1,5 +1,8 @@
 package com.alsaif.mushaf.audio
 
+import com.alsaif.mushaf.tr
+import com.alsaif.mushaf.num
+
 import android.content.Context
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -20,12 +23,12 @@ data class Reciter(val name: String, val folder: String)
 
 /** القرّاء من موقع everyayah.com (ملف صوتي لكل آية) */
 val RECITERS = listOf(
-    Reciter("مشاري العفاسي", "Alafasy_128kbps"),
-    Reciter("عبد الباسط عبد الصمد", "Abdul_Basit_Murattal_192kbps"),
-    Reciter("عبد الرحمن السديس", "Abdurrahmaan_As-Sudais_192kbps"),
-    Reciter("ماهر المعيقلي", "MaherAlMuaiqly128kbps"),
-    Reciter("سعد الغامدي", "Ghamadi_40kbps"),
-    Reciter("خالد القحطاني", "Khaalid_Abdullaah_al-Qahtaanee_192kbps"),
+    Reciter(tr("مشاري العفاسي", "মিশারি আল-আফাসি"), "Alafasy_128kbps"),
+    Reciter(tr("عبد الباسط عبد الصمد", "আব্দুল বাসিত আব্দুস সামাদ"), "Abdul_Basit_Murattal_192kbps"),
+    Reciter(tr("عبد الرحمن السديس", "আব্দুর রহমান আস-সুদাইস"), "Abdurrahmaan_As-Sudais_192kbps"),
+    Reciter(tr("ماهر المعيقلي", "মাহের আল-মুআইকিলি"), "MaherAlMuaiqly128kbps"),
+    Reciter(tr("سعد الغامدي", "সাদ আল-গামিদি"), "Ghamadi_40kbps"),
+    Reciter(tr("خالد القحطاني", "খালিদ আল-কাহতানি"), "Khaalid_Abdullaah_al-Qahtaanee_192kbps"),
 )
 
 data class PlayState(
